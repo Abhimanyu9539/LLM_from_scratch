@@ -1,0 +1,6 @@
+numpy>=1.26
+tiktoken>=0.7
+torch>=2.4
+
+# notebook kernel
+ipykernel>=6.29

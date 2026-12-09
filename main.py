@@ -78,7 +78,6 @@ def main() -> None:
         max_length=args.max_length,
         stride=args.stride,
         shuffle=False,
-        tokenizer=bpe,
     )
     inputs, targets = next(iter(loader))
     print(f"Batches per epoch: {len(loader):,}")

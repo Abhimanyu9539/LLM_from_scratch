@@ -17,28 +17,32 @@ class GPTDatasetV1(Dataset):
     window shifted one token to the right, so position ``i`` of the target is
     the token that follows position ``i`` of the input.
 
-    The token stream is stored once as a single tensor and windows are sliced
-    on demand, instead of storing a separate tensor per window.
+    Every window is cut out when the dataset is built and stored as its own
+    pair of tensors.
     """
 
     def __init__(self, txt: str, tokenizer, max_length: int, stride: int):
-        if max_length < 1 or stride < 1:
-            raise ValueError("max_length and stride must be positive integers")
+        self.input_ids: list[torch.Tensor] = []
+        self.target_ids: list[torch.Tensor] = []
 
+        # Encode the full text once
         token_ids = tokenizer.encode(txt, allowed_special={END_OF_TEXT})
-        self.token_ids = torch.tensor(token_ids, dtype=torch.long)
-        self.max_length = max_length
-        # Every window needs max_length input tokens plus one more for the
-        # last target, so a window may start at most at len - max_length - 1.
-        self.starts = range(0, len(token_ids) - max_length, stride)
+
+        # Each window of max_length tokens is one input; its target is the
+        # same window shifted one token to the right
+        for i in range(0, len(token_ids) - max_length, stride):
+            input_chunk = token_ids[i : i + max_length]
+            target_chunk = token_ids[i + 1 : i + max_length + 1]
+            self.input_ids.append(torch.tensor(input_chunk))
+            self.target_ids.append(torch.tensor(target_chunk))
 
     def __len__(self) -> int:
-        return len(self.starts)
+        # Number of examples
+        return len(self.input_ids)
 
     def __getitem__(self, idx: int) -> tuple[torch.Tensor, torch.Tensor]:
-        start = self.starts[idx]
-        end = start + self.max_length
-        return self.token_ids[start:end], self.token_ids[start + 1 : end + 1]
+        # One (input, target) pair
+        return self.input_ids[idx], self.target_ids[idx]
 
 
 def create_dataloader_v1(
@@ -49,21 +53,22 @@ def create_dataloader_v1(
     shuffle: bool = True,
     drop_last: bool = True,
     num_workers: int = 0,
-    tokenizer=None,
 ) -> DataLoader:
-    """Tokenize ``txt`` and return a DataLoader of (inputs, targets) batches.
+    """Tokenize ``txt`` with the GPT-2 BPE tokenizer and return a DataLoader.
 
-    Both tensors in a batch have shape ``(batch_size, max_length)``. The GPT-2
-    BPE tokenizer is used unless another tiktoken-style tokenizer is given.
+    Each batch is an (inputs, targets) pair of tensors, both of shape
+    ``(batch_size, max_length)``.
     """
-    if tokenizer is None:
-        tokenizer = get_bpe_tokenizer("gpt2")
+    # The GPT-2 BPE tokenizer from the tokenizer stage
+    tokenizer = get_bpe_tokenizer("gpt2")
 
     dataset = GPTDatasetV1(txt, tokenizer, max_length, stride)
-    return DataLoader(
+
+    dataloader = DataLoader(
         dataset,
         batch_size=batch_size,
         shuffle=shuffle,
         drop_last=drop_last,
         num_workers=num_workers,
     )
+    return dataloader

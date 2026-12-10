@@ -11,7 +11,9 @@ LLM_FROM_SCRATCH/
 ├── data/
 │   └── tinyshakespeare.txt       Training text
 ├── notebooks/
-│   └── Tokenizer.ipynb           Step-by-step walkthrough of the pipeline
+│   ├── 01_Tokenizer.ipynb        Step-by-step walkthrough of the pipeline
+│   └── 02_Data_Loader_Input_Output_Pairs.ipynb
+│                                 Input-target pairs, Dataset and DataLoader in depth
 ├── main.py                       Runs the whole pipeline from the command line
 ├── src/llm_from_scratch/
 │   ├── tokenizer/
@@ -46,8 +48,9 @@ python main.py
 python main.py --max-length 8 --stride 8 --batch-size 4
 ```
 
-For the notebook, open `notebooks/Tokenizer.ipynb` and select the project's
-`.venv` as the kernel. Paths in the notebook are relative to the `notebooks/`
+For the notebooks, open `notebooks/01_Tokenizer.ipynb` or
+`notebooks/02_Data_Loader_Input_Output_Pairs.ipynb` and select the project's
+`.venv` as the kernel. Paths in the notebooks are relative to the `notebooks/`
 folder.
 
 ## Usage

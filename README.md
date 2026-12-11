@@ -68,6 +68,6 @@ tokenizer = SimpleTokenizerV2(build_vocab(split_text(text), SPECIAL_TOKENS))
 loader = create_dataloader_v1(text, batch_size=8, max_length=4, stride=4, shuffle=False)
 inputs, targets = next(iter(loader))                     # (8, 4) each
 
-embed = GPTInputEmbedding(vocab_size=50257, embed_dim=256, context_length=4)
+embed = GPTInputEmbedding(vocab_size=50257, output_dim=256, context_length=4)
 x = embed(inputs)                                        # (8, 4, 256)
 ```

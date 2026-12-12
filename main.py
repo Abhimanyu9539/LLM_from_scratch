@@ -84,10 +84,21 @@ def main() -> None:
     print(f"Inputs {tuple(inputs.shape)}:\n{inputs}")
     print(f"Targets {tuple(targets.shape)}:\n{targets}")
 
-    section("5. Input embeddings")
     embedding = GPTInputEmbedding(bpe.n_vocab, args.embed_dim, context_length=args.max_length)
+
+    section("5. Token embeddings")
+    token_embeddings = embedding.token_embedding(inputs)
+    print(f"Token IDs {tuple(inputs.shape)} -> token embeddings {tuple(token_embeddings.shape)}")
+
+    section("6. Positional embeddings")
+    seq_len = inputs.shape[1]
+    pos_embeddings = embedding.pos_embedding(seq_len)
+    print(f"Positions 0-{seq_len - 1} -> positional embeddings {tuple(pos_embeddings.shape)}")
+
+    section("7. Input embeddings")
     input_embeddings = embedding(inputs)
     print(f"Token IDs {tuple(inputs.shape)} -> input embeddings {tuple(input_embeddings.shape)}")
+    print(f"Equal to token + positional embeddings: {torch.equal(input_embeddings, token_embeddings + pos_embeddings)}")
 
 
 if __name__ == "__main__":

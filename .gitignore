@@ -5,3 +5,7 @@ __pycache__/
 .ipynb_checkpoints/
 .env
 .env.*
+
+# TinyStories (2.2 GB, too large for GitHub): download from
+# https://huggingface.co/datasets/roneneldan/TinyStories
+data/tinystories/
